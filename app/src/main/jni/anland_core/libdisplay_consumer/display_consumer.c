@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/eventfd.h>
 #include <sys/mman.h>
+#include <sys/syscall.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -137,7 +138,7 @@ void free_resources(struct display_ctx *ctx){//释放资源，保留服务信息
 }
 static int create_shm(display_ctx *ctx)
 {
-    ctx->shm_fd = memfd_create("buf_select", MFD_CLOEXEC);
+    ctx->shm_fd = (int)syscall(SYS_memfd_create, "buf_select", MFD_CLOEXEC);
     if (ctx->shm_fd < 0)
         return -1;
     if (ftruncate(ctx->shm_fd, sizeof(uint32_t)) < 0) {
